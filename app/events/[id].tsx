@@ -1,10 +1,43 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { events } from '../../src/data/events';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { HolidayNote } from '../../src/components/HolidayNote';
+import { useEvents } from '../../src/hooks/useEvents';
 
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const event = events.find((item) => item.id === Number(id));
+  const { data, isPending, isError, error, refetch } = useEvents();
+
+  if (isPending) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Event' }} />
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#2563eb" />
+          <Text style={styles.statusText}>Loading events</Text>
+        </View>
+      </>
+    );
+  }
+
+  if (isError) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Event' }} />
+        <View style={styles.center}>
+          <Text style={styles.errorTitle}>Could not load events</Text>
+          <Text style={styles.errorMessage}>{error.message}</Text>
+          <Pressable
+            onPress={() => refetch()}
+            style={({ pressed }) => [styles.retryButton, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.buttonText}>Try again</Text>
+          </Pressable>
+        </View>
+      </>
+    );
+  }
+
+  const event = data.find((item) => item.id === Number(id));
 
   if (!event) {
     return (
@@ -14,9 +47,7 @@ export default function EventDetailScreen() {
           <Text style={styles.title}>Event not found</Text>
           <Text style={styles.detail}>No event with id {id}.</Text>
           <Link href="/events" asChild>
-            <Pressable
-              style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-            >
+            <Pressable style={styles.button}>
               <Text style={styles.buttonText}>Back to events</Text>
             </Pressable>
           </Link>
@@ -32,13 +63,12 @@ export default function EventDetailScreen() {
         <Text style={styles.title}>{event.title}</Text>
         <View style={styles.card}>
           <Text style={styles.detail}>Date: {event.date}</Text>
+          <HolidayNote date={event.date} />
           <Text style={styles.detail}>Place: {event.place}</Text>
           <Text style={styles.detail}>Seats: {event.seats}</Text>
         </View>
         <Link href="/events" asChild>
-          <Pressable
-            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-          >
+          <Pressable style={styles.button}>
             <Text style={styles.buttonText}>Back to events</Text>
           </Pressable>
         </Link>
@@ -53,6 +83,30 @@ const styles = StyleSheet.create({
     backgroundColor: '#f9fafb',
     padding: 24,
     gap: 16,
+  },
+  center: {
+    flex: 1,
+    backgroundColor: '#f9fafb',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    gap: 12,
+  },
+  statusText: {
+    fontSize: 16,
+    color: '#374151',
+    fontWeight: '500',
+  },
+  errorTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#111827',
+    textAlign: 'center',
+  },
+  errorMessage: {
+    fontSize: 15,
+    color: '#b91c1c',
+    textAlign: 'center',
   },
   title: {
     fontSize: 28,
@@ -80,6 +134,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'flex-start',
+  },
+  retryButton: {
+    minHeight: 44,
+    minWidth: 140,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: '#2563eb',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
   },
   buttonPressed: {
     opacity: 0.75,

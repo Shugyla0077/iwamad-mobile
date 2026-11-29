@@ -29,9 +29,7 @@ export default function HomeScreen() {
         <Text style={styles.resetButtonText}>Reset</Text>
       </Pressable>
       <Link href="/events" asChild>
-        <Pressable
-          style={({ pressed }) => [styles.eventsButton, pressed && styles.buttonPressed]}
-        >
+        <Pressable style={styles.eventsButton}>
           <Text style={styles.eventsButtonText}>Events</Text>
         </Pressable>
       </Link>

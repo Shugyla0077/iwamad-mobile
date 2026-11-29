@@ -8,9 +8,7 @@ export default function NotFoundScreen() {
       <View style={styles.container}>
         <Text style={styles.title}>Page not found</Text>
         <Link href="/" asChild>
-          <Pressable
-            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-          >
+          <Pressable style={styles.button}>
             <Text style={styles.buttonText}>Go home</Text>
           </Pressable>
         </Link>
