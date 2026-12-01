@@ -1,5 +1,6 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ChatPanel } from '../../src/components/ChatPanel';
 import { HolidayNote } from '../../src/components/HolidayNote';
 import { useEvents } from '../../src/hooks/useEvents';
 
@@ -59,7 +60,11 @@ export default function EventDetailScreen() {
   return (
     <>
       <Stack.Screen options={{ title: event.title }} />
-      <View style={styles.container}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={styles.title}>{event.title}</Text>
         <View style={styles.card}>
           <Text style={styles.detail}>Date: {event.date}</Text>
@@ -67,17 +72,26 @@ export default function EventDetailScreen() {
           <Text style={styles.detail}>Place: {event.place}</Text>
           <Text style={styles.detail}>Seats: {event.seats}</Text>
         </View>
+        <ChatPanel eventId={event.id} eventTitle={event.title} />
         <Link href="/events" asChild>
           <Pressable style={styles.button}>
             <Text style={styles.buttonText}>Back to events</Text>
           </Pressable>
         </Link>
-      </View>
+      </ScrollView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+    backgroundColor: '#f9fafb',
+  },
+  scrollContent: {
+    padding: 24,
+    gap: 16,
+  },
   container: {
     flex: 1,
     backgroundColor: '#f9fafb',
