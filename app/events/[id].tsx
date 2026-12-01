@@ -1,10 +1,31 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { events } from '../../src/data/events';
+import { EventsErrorView, EventsLoadingView } from '../../src/components/EventsQueryState';
+import { useEvents } from '../../src/hooks/useEvents';
 
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const event = events.find((item) => item.id === Number(id));
+  const { data, isPending, isError, error, refetch } = useEvents();
+
+  if (isPending) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Event' }} />
+        <EventsLoadingView />
+      </>
+    );
+  }
+
+  if (isError) {
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Event' }} />
+        <EventsErrorView message={error.message} onRetry={() => refetch()} />
+      </>
+    );
+  }
+
+  const event = data.find((item) => item.id === Number(id));
 
   if (!event) {
     return (
@@ -14,9 +35,7 @@ export default function EventDetailScreen() {
           <Text style={styles.title}>Event not found</Text>
           <Text style={styles.detail}>No event with id {id}.</Text>
           <Link href="/events" asChild>
-            <Pressable
-              style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-            >
+            <Pressable style={styles.button}>
               <Text style={styles.buttonText}>Back to events</Text>
             </Pressable>
           </Link>
@@ -36,9 +55,7 @@ export default function EventDetailScreen() {
           <Text style={styles.detail}>Seats: {event.seats}</Text>
         </View>
         <Link href="/events" asChild>
-          <Pressable
-            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-          >
+          <Pressable style={styles.button}>
             <Text style={styles.buttonText}>Back to events</Text>
           </Pressable>
         </Link>

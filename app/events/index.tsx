@@ -2,14 +2,24 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { EventRow } from '../../src/components/EventRow';
-import { events } from '../../src/data/events';
+import { EventsErrorView, EventsLoadingView } from '../../src/components/EventsQueryState';
+import { useEvents } from '../../src/hooks/useEvents';
 
 export default function EventsScreen() {
   const [query, setQuery] = useState('');
   const [savedIds, setSavedIds] = useState<number[]>([]);
+  const { data, isPending, isError, error, refetch, isRefetching } = useEvents();
+
+  if (isPending) {
+    return <EventsLoadingView />;
+  }
+
+  if (isError) {
+    return <EventsErrorView message={error.message} onRetry={() => refetch()} />;
+  }
 
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredEvents = events.filter((event) =>
+  const filteredEvents = data.filter((event) =>
     event.title.toLowerCase().includes(normalizedQuery)
   );
 
@@ -38,6 +48,8 @@ export default function EventsScreen() {
         data={filteredEvents}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.listContent}
+        refreshing={isRefetching}
+        onRefresh={() => refetch()}
         renderItem={({ item }) => (
           <EventRow
             event={item}
