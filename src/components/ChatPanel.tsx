@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useAuth } from '../context/AuthContext';
 import { useChat } from '../hooks/useChat';
 import { sendMessage } from '../lib/chat';
 import { askNotificationPermission } from '../lib/notifications';
@@ -10,6 +12,7 @@ type ChatPanelProps = {
 };
 
 export function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
+  const { user } = useAuth();
   const { messages, status } = useChat(eventId, eventTitle);
   const [text, setText] = useState('');
 
@@ -33,27 +36,36 @@ export function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Live chat</Text>
-      <View style={styles.inputRow}>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder="Write a message"
-          placeholderTextColor="#9ca3af"
-          maxLength={200}
-          style={styles.input}
-        />
+      {user ? (
+        <View style={styles.inputRow}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder="Write a message"
+            placeholderTextColor="#9ca3af"
+            maxLength={200}
+            style={styles.input}
+          />
+          <Pressable
+            onPress={handleSend}
+            disabled={isSendDisabled}
+            style={({ pressed }) => [
+              styles.sendButton,
+              isSendDisabled && styles.sendButtonDisabled,
+              pressed && !isSendDisabled && styles.sendButtonPressed,
+            ]}
+          >
+            <Text style={styles.sendButtonText}>Send</Text>
+          </Pressable>
+        </View>
+      ) : (
         <Pressable
-          onPress={handleSend}
-          disabled={isSendDisabled}
-          style={({ pressed }) => [
-            styles.sendButton,
-            isSendDisabled && styles.sendButtonDisabled,
-            pressed && !isSendDisabled && styles.sendButtonPressed,
-          ]}
+          onPress={() => router.push('/login')}
+          style={({ pressed }) => [styles.signInButton, pressed && styles.sendButtonPressed]}
         >
-          <Text style={styles.sendButtonText}>Send</Text>
+          <Text style={styles.sendButtonText}>Sign in to chat</Text>
         </Pressable>
-      </View>
+      )}
 
       {status === 'connecting' && <Text style={styles.status}>Connecting</Text>}
       {status === 'error' && <Text style={styles.error}>Chat unavailable</Text>}
@@ -114,6 +126,16 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  signInButton: {
+    minHeight: 44,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    backgroundColor: '#2563eb',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
   },
   sendButtonDisabled: {
     opacity: 0.4,

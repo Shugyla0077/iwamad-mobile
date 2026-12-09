@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -28,11 +28,19 @@ export default function HomeScreen() {
       >
         <Text style={styles.resetButtonText}>Reset</Text>
       </Pressable>
-      <Link href="/events" asChild>
-        <Pressable style={styles.eventsButton}>
-          <Text style={styles.eventsButtonText}>Events</Text>
+      <View style={styles.navRow}>
+        <Link href="/events" asChild>
+          <Pressable style={styles.eventsButton}>
+            <Text style={styles.eventsButtonText}>Events</Text>
+          </Pressable>
+        </Link>
+        <Pressable
+          onPress={() => router.push('/account')}
+          style={({ pressed }) => [styles.accountButton, pressed && styles.buttonPressed]}
+        >
+          <Text style={styles.accountButtonText}>Account</Text>
         </Pressable>
-      </Link>
+      </View>
       <StatusBar style="auto" />
     </View>
   );
@@ -93,18 +101,37 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  navRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 8,
+  },
   eventsButton: {
     minHeight: 44,
-    minWidth: 140,
-    paddingHorizontal: 24,
+    minWidth: 130,
+    paddingHorizontal: 20,
     paddingVertical: 12,
     backgroundColor: '#111827',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
   },
   eventsButtonText: {
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  accountButton: {
+    minHeight: 44,
+    minWidth: 130,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: '#374151',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accountButtonText: {
     color: '#ffffff',
     fontSize: 18,
     fontWeight: '600',
